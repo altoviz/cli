@@ -33,8 +33,9 @@
 Key highlights:
 
 - **No runtime required** — single binary for macOS, Linux, and Windows
-- **9 output formats** — table (default), JSON, YAML, Markdown, CSV, TSV
+- **10 output formats** — table (default), JSON, YAML, TOON, Markdown, CSV, TSV
 - **Shell completions** — bash, zsh, fish, PowerShell
+- **Signed & notarized binaries** — macOS builds are signed with an Apple Developer ID and notarized; Windows builds are signed with Azure Trusted Signing
 - **Secure credential storage** — API key stored in the OS keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
 - **Multiple profiles** — switch between environments with `--profile`
 - **Scriptable** — pipe JSON in with `--file -`, control columns with `--columns`, page with `--all-pages`
@@ -128,6 +129,20 @@ altoviz export invoices --from 2026-01-01 --to 2026-12-31
 | `altoviz about`              | Display version, website, and copyright                                  |
 | `altoviz version [--check]`  | Print current version; `--check` compares with the latest GitHub release |
 | `altoviz completion <shell>` | Emit a completion script for `bash`, `zsh`, `fish`, or `pwsh`            |
+| `altoviz commands`           | List every command with its options, types and allowed values, as data  |
+| `altoviz schema [entity] [op]` | Show the JSON request body for a create/update command                 |
+
+### Discovery (for scripts and LLM agents)
+
+`commands` and `schema` let a tool learn the whole CLI without scraping `--help`. Both work offline, before any API key is configured.
+
+```bash
+altoviz commands --toon                    # the entire command surface, one call
+altoviz schema                             # list every documented request body
+altoviz schema invoice create --json       # the invoice-create body, with required fields
+altoviz schema invoice create --json | jq '.example' > body.json
+altoviz invoice create -f body.json        # round-trips straight back in
+```
 
 ### Configuration
 
@@ -310,11 +325,17 @@ Use `--output` / `-o` on any command, or the shorthand flags below:
 | `--json`  | `--output json`         | Pretty-printed JSON                      |
 | `--yaml`  | `--output yaml`         | YAML                                     |
 | `--cjson` | `--output colored-json` | Syntax-highlighted JSON (ANSI colors)    |
+| `--toon`  | `--output toon`         | TOON — compact, token-efficient notation |
 | `--md`    | `--output markdown`     | Pipe-delimited Markdown table            |
 | `--csv`   | `--output csv-us`       | CSV with `,` separator                   |
 | `--tsv`   | `--output tsv`          | Tab-separated values                     |
 
 Additional `--output` values: `compact-json`, `csv-eu` (`;` separator).
+
+[TOON](https://github.com/toon-format/spec) (Token-Oriented Object Notation) is an
+indentation-based format that packs uniform arrays into a compact tabular layout, making
+it noticeably cheaper than JSON for feeding data to LLMs. It is also accepted as `--file`
+input (see below).
 
 Control which columns appear with `--columns id|name|email` (pipe-separated dot-paths).
 
@@ -336,13 +357,16 @@ These options are available on every command:
 | `--md`        |       | Shorthand for `--output markdown`                                                   |
 | `--csv`       |       | Shorthand for `--output csv-us`                                                     |
 | `--tsv`       |       | Shorthand for `--output tsv`                                                        |
+| `--toon`      |       | Shorthand for `--output toon`                                                       |
 | `--columns`   |       | Pipe-separated dot-path column list                                                 |
-| `--file`      | `-f`  | JSON/YAML input file, or `-` for stdin                                              |
+| `--file`      | `-f`  | JSON/YAML/TOON input file (by extension), or `-` for stdin (JSON)                   |
 | `--verbose`   |       | Print HTTP request/response to stderr                                               |
 | `--no-color`  |       | Disable ANSI colors                                                                 |
 | `--quiet`     | `-q`  | Suppress all output except errors                                                   |
-| `--yes`       | `-y`  | Skip confirmation prompts                                                           |
+| `--yes`       | `-y`  | Skip confirmation prompts (required for destructive commands when non-interactive)  |
 | `--show-time` |       | Include time component in date columns                                              |
+
+Setting `ALTOVIZ_CLI_AGENT=1` forces machine-readable JSON errors even at a terminal. Output format still follows `--output` / `ALTOVIZ_CLI_OUTPUT` (default `table`); set `ALTOVIZ_CLI_OUTPUT=toon` for compact, parseable output.
 
 ---
 
@@ -357,15 +381,19 @@ These options are available on every command:
 | `4`  | Permission denied (HTTP 401 / 403)            |
 | `5`  | Conflict (HTTP 409 — resource already exists) |
 
-When using `--output json`, API errors are also written to stdout as a structured object:
+### Error output
+
+Errors are always written to **stderr**; **stdout** only ever carries command data. When stderr is not a terminal (piped, captured, or when `ALTOVIZ_CLI_AGENT=1` is set), each error is a single JSON line with a stable machine-readable `code`, and a `hint` describing the next step:
 
 ```json
-{
-  "error": true,
-  "statusCode": 404,
-  "detail": { "message": "Customer not found" }
-}
+{"error":true,"code":"not_found","statusCode":404,"message":"API request failed with HTTP 404.","hint":"The id does not exist. Use 'altoviz <entity> list' or 'altoviz <entity> find' to locate it."}
 ```
+
+Codes include `missing_config`, `unauthorized`, `not_found`, `conflict`, `validation_error`, `bad_output_type`, `input_error`, `confirmation_required`, `network_error`, and `timeout`. At an interactive terminal the same errors are shown as coloured prose instead.
+
+### Non-interactive safety
+
+Confirmation prompts (delete, finalize, mark-paid) require a real terminal on **stdin**. When there is none — a script, a pipe, an agent — a destructive command without `--yes`/`-y` **refuses** and exits `2` (`confirmation_required`) rather than proceeding silently. Pass `--yes` to confirm non-interactively.
 
 ---
 
