@@ -28,7 +28,7 @@
 
 ## Overview
 
-`altoviz` is a self-contained CLI that wraps the [Altoviz REST API](https://api.altoviz.com). It lets you manage customers, suppliers, invoices, quotes, products, receipts, and more — directly from the terminal or from an LLM agent.
+`altoviz` is a self-contained CLI that wraps the [Altoviz REST API](https://developer.altoviz.com/api). It lets you manage customers, suppliers, invoices, quotes, products, receipts, and more — directly from the terminal or from an LLM agent.
 
 Key highlights:
 
@@ -60,10 +60,10 @@ brew trust altoviz/tap && brew install altoviz/tap/altoviz
 curl -fsSL https://raw.githubusercontent.com/altoviz/cli/main/install.sh | sh
 
 # Debian / Ubuntu
-sudo apt install ./altoviz_<version>_amd64.deb
+sudo apt install ./altoviz_1.0.2_amd64.deb
 
 # Fedora / RHEL
-sudo rpm -i altoviz-<version>-1.x86_64.rpm
+sudo rpm -i altoviz-1.0.2-1.x86_64.rpm
 ```
 
 ### Windows
@@ -124,13 +124,13 @@ altoviz export invoices --from 2026-01-01 --to 2026-12-31
 
 ### General
 
-| Command                      | Description                                                              |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `altoviz about`              | Display version, website, and copyright                                  |
-| `altoviz version [--check]`  | Print current version; `--check` compares with the latest GitHub release |
-| `altoviz completion <shell>` | Emit a completion script for `bash`, `zsh`, `fish`, or `pwsh`            |
-| `altoviz commands`           | List every command with its options, types and allowed values, as data  |
-| `altoviz schema [entity] [op]` | Show the JSON request body for a create/update command                 |
+| Command                        | Description                                                              |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `altoviz about`                | Display version, website, and copyright                                  |
+| `altoviz version [--check]`    | Print current version; `--check` compares with the latest GitHub release |
+| `altoviz completion <shell>`   | Emit a completion script for `bash`, `zsh`, `fish`, or `pwsh`            |
+| `altoviz commands`             | List every command with its options, types and allowed values, as data   |
+| `altoviz schema [entity] [op]` | Show the JSON request body for a create/update command                   |
 
 ### Discovery (for scripts and LLM agents)
 
@@ -386,7 +386,13 @@ Setting `ALTOVIZ_CLI_AGENT=1` forces machine-readable JSON errors even at a term
 Errors are always written to **stderr**; **stdout** only ever carries command data. When stderr is not a terminal (piped, captured, or when `ALTOVIZ_CLI_AGENT=1` is set), each error is a single JSON line with a stable machine-readable `code`, and a `hint` describing the next step:
 
 ```json
-{"error":true,"code":"not_found","statusCode":404,"message":"API request failed with HTTP 404.","hint":"The id does not exist. Use 'altoviz <entity> list' or 'altoviz <entity> find' to locate it."}
+{
+  "error": true,
+  "code": "not_found",
+  "statusCode": 404,
+  "message": "API request failed with HTTP 404.",
+  "hint": "The id does not exist. Use 'altoviz <entity> list' or 'altoviz <entity> find' to locate it."
+}
 ```
 
 Codes include `missing_config`, `unauthorized`, `not_found`, `conflict`, `validation_error`, `bad_output_type`, `input_error`, `confirmation_required`, `network_error`, and `timeout`. At an interactive terminal the same errors are shown as coloured prose instead.
@@ -458,8 +464,8 @@ API keys are omitted from the file when the OS keychain is available.
 ## Links
 
 - Website: [altoviz.com](https://altoviz.com)
-- API documentation: [api.altoviz.com](https://developer.altoviz.com)
-- API key settings: [app.altoviz.com/go/settings/apis](https://app.altoviz.com/go/settings/apis)
+- API documentation: [developer.altoviz.com](https://developer.altoviz.com)
+- API key settings: [app.altoviz.com/go/settings/apis](https://app.altoviz.com/go/settings/developer)
 - Releases: [github.com/altoviz/cli/releases](https://github.com/altoviz/cli/releases)
 
 ---
