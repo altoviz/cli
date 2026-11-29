@@ -14,7 +14,7 @@
 
 <p align="center">
   </a>
-  <img src="https://img.shields.io/badge/.NET-10.0-512bd4" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/.NET-11.0-512bd4" alt=".NET 11" />
   <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows%20(x64%2Farm64)-blue" alt="Platforms" />
   <a href="https://github.com/altoviz/homebrew-tap">
     <img src="https://img.shields.io/badge/homebrew-altoviz%2Ftap-FBB040?logo=homebrew" alt="Homebrew tap" />
@@ -60,10 +60,10 @@ brew trust altoviz/tap && brew install altoviz/tap/altoviz
 curl -fsSL https://raw.githubusercontent.com/altoviz/cli/main/install.sh | sh
 
 # Debian / Ubuntu
-sudo apt install ./altoviz_1.0.2_amd64.deb
+sudo apt install ./altoviz_1.0.4_amd64.deb
 
 # Fedora / RHEL
-sudo rpm -i altoviz-1.0.2-1.x86_64.rpm
+sudo rpm -i altoviz-1.0.4-1.x86_64.rpm
 ```
 
 ### Windows
